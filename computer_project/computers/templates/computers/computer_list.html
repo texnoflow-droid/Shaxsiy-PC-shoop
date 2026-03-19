@@ -1,0 +1,168 @@
+{% extends 'computers/base.html' %}
+
+{% block title %}Kompyuterlar Ro'yxati{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="text-center mb-4">
+            <i class="fas fa-desktop"></i> Kompyuterlar Ro'yxati
+        </h1>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h5 class="card-title">Jami Kompyuterlar</h5>
+                <h2>{{ total_computers }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h5 class="card-title">O'rtacha Narx</h5>
+                <h2>${{ avg_price|floatformat:2 }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-warning">
+            <div class="card-body text-center">
+                <h5 class="card-title">Yangi Kompyuter</h5>
+                <a href="{% url 'computer_create' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Qo'shish
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search and Filter -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-6">
+                        <label for="search" class="form-label">Qidirish</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="search" name="search" 
+                                   value="{{ search_query }}" placeholder="Kompyuter nomi, brend, protsessor...">
+                            <button class="btn btn-outline-primary" type="submit">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="brand" class="form-label">Brend bo'yicha filtrlash</label>
+                        <select class="form-select" id="brand" name="brand">
+                            <option value="">Barcha brendlar</option>
+                            {% for brand_value, brand_label in brands %}
+                                <option value="{{ brand_value }}" {% if brand_filter == brand_value %}selected{% endif %}>
+                                    {{ brand_label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-filter"></i> Filtrlash
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Computer Grid -->
+<div class="row">
+    {% for computer in page_obj %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 computer-card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">{{ computer.name }}</h5>
+                    <span class="badge bg-light text-dark">${{ computer.price|floatformat:2 }}</span>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">
+                        <strong>Brend:</strong> {{ computer.get_brand_display }}<br>
+                        <strong>Protsessor:</strong> {{ computer.processor }}<br>
+                        <strong>RAM:</strong> {{ computer.ram }} GB<br>
+                        <strong>Xotira:</strong> {{ computer.storage }} GB
+                        {% if computer.gpu %}<br><strong>GPU:</strong> {{ computer.gpu }}{% endif %}
+                    </p>
+                    {% if computer.description %}
+                        <p class="card-text text-muted">{{ computer.description|truncatewords:20 }}</p>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <div class="btn-group w-100" role="group">
+                        <a href="{% url 'computer_detail' computer.pk %}" class="btn btn-outline-primary">
+                            <i class="fas fa-eye"></i> Ko'rish
+                        </a>
+                        <a href="{% url 'computer_update' computer.pk %}" class="btn btn-outline-warning">
+                            <i class="fas fa-edit"></i> Tahrirlash
+                        </a>
+                        <a href="{% url 'computer_delete' computer.pk %}" class="btn btn-outline-danger">
+                            <i class="fas fa-trash"></i> O'chirish
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-desktop fa-4x text-muted mb-3"></i>
+                <h3 class="text-muted">Kompyuterlar topilmadi</h3>
+                <p class="text-muted">Birinchi kompyuterni qo'shish uchun "Yangi Kompyuter" tugmasini bosing.</p>
+                <a href="{% url 'computer_create' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Yangi Kompyuter Qo'shish
+                </a>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+    <nav aria-label="Kompyuterlar sahifalash">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if brand_filter %}&brand={{ brand_filter }}{% endif %}">Birinchi</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if brand_filter %}&brand={{ brand_filter }}{% endif %}">Oldingi</a>
+                </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if brand_filter %}&brand={{ brand_filter }}{% endif %}">{{ num }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if brand_filter %}&brand={{ brand_filter }}{% endif %}">Keyingi</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if brand_filter %}&brand={{ brand_filter }}{% endif %}">Oxirgi</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock %}

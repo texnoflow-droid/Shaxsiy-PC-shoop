@@ -1,0 +1,52 @@
+{% extends 'computers/base.html' %}
+
+{% block title %}Kompyuterni O'chirish{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h2 class="mb-0">
+                    <i class="fas fa-exclamation-triangle"></i> O'chirishni Tasdiqlash
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning" role="alert">
+                    <i class="fas fa-info-circle"></i>
+                    Siz haqiqatan ham <strong>{{ computer.name }}</strong> kompyuterini o'chirmoqchimisiz?
+                </div>
+                
+                <div class="card bg-light mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ computer.name }}</h5>
+                        <p class="card-text">
+                            <strong>Brend:</strong> {{ computer.get_brand_display }}<br>
+                            <strong>Narx:</strong> ${{ computer.price|floatformat:2 }}<br>
+                            <strong>Protsessor:</strong> {{ computer.processor }}<br>
+                            <strong>RAM:</strong> {{ computer.ram }} GB<br>
+                            <strong>Xotira:</strong> {{ computer.storage }} GB
+                            {% if computer.gpu %}<br><strong>GPU:</strong> {{ computer.gpu }}{% endif %}
+                        </p>
+                    </div>
+                </div>
+                
+                <p class="text-muted">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <strong>Eslatma:</strong> Bu amalni ortga qaytarib bo'lmaydi. Kompyuter ma'lumotlari butunlay o'chiriladi.
+                </p>
+                
+                <form method="post" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <a href="{% url 'computer_detail' computer.pk %}" class="btn btn-secondary flex-fill">
+                        <i class="fas fa-arrow-left"></i> Bekor qilish
+                    </a>
+                    <button type="submit" class="btn btn-danger flex-fill">
+                        <i class="fas fa-trash"></i> Kompyuterni O'chirish
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

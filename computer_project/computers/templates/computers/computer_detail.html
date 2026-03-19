@@ -1,0 +1,121 @@
+{% extends 'computers/base.html' %}
+
+{% block title %}{{ computer.name }} - Kompyuter Tafsilotlari{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'computer_list' %}">Kompyuterlar</a></li>
+                <li class="breadcrumb-item active">{{ computer.name }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h2 class="mb-0">
+                    <i class="fas fa-desktop"></i> {{ computer.name }}
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Brend:</strong></td>
+                                <td>{{ computer.get_brand_display }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Narx:</strong></td>
+                                <td><span class="badge bg-success fs-6">${{ computer.price|floatformat:2 }}</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Protsessor:</strong></td>
+                                <td>{{ computer.processor }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>RAM:</strong></td>
+                                <td>{{ computer.ram }} GB</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Xotira:</strong></td>
+                                <td>{{ computer.storage }} GB</td>
+                            </tr>
+                            {% if computer.gpu %}
+                            <tr>
+                                <td><strong>Grafik karta:</strong></td>
+                                <td>{{ computer.gpu }}</td>
+                            </tr>
+                            {% endif %}
+                            <tr>
+                                <td><strong>Qo'shilgan:</strong></td>
+                                <td>{{ computer.created_at|date:"d.m.Y H:i" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Yangilangan:</strong></td>
+                                <td>{{ computer.updated_at|date:"d.m.Y H:i" }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                {% if computer.description %}
+                <hr>
+                <h5>Tavsif</h5>
+                <p class="text-muted">{{ computer.description|linebreaks }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0">Amallar</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'computer_update' computer.pk %}" class="btn btn-warning">
+                        <i class="fas fa-edit"></i> Tahrirlash
+                    </a>
+                    <a href="{% url 'computer_delete' computer.pk %}" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> O'chirish
+                    </a>
+                    <a href="{% url 'computer_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Ro'yxatga qaytish
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Texnik Xususiyatlar</h5>
+            </div>
+            <div class="card-body">
+                <div class="progress mb-2" style="height: 25px;">
+                    <div class="progress-bar bg-success" role="progressbar" 
+                         style="width: {% if computer.ram <= 8 %}33{% elif computer.ram <= 16 %}66{% else %}100{% endif %}%">
+                        RAM: {{ computer.ram }} GB
+                    </div>
+                </div>
+                <div class="progress" style="height: 25px;">
+                    <div class="progress-bar bg-info" role="progressbar" 
+                         style="width: {% if computer.storage <= 256 %}25{% elif computer.storage <= 512 %}50{% elif computer.storage <= 1024 %}75{% else %}100{% endif %}%">
+                        Xotira: {{ computer.storage }} GB
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
